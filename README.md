@@ -1,184 +1,160 @@
-## Windows 10/11 x64 — Región Europa (MF_REGION=eu)
-
-Fork de [kalasyan/metroid-fs-recomp](https://github.com/kalasyan/metroid-fs-recomp) enfocado y compilado para **Windows 10/11 x64** con la **región europea** únicamente.
-
-### Instalación rápida (sin compilar)
-1. Descarga **Metroid-Fusion-EU-Windows-x64.zip** desde **[Releases](https://github.com/Akiyama93-INF/metroid-fs-recomp-win-eu/releases/latest)**.
-2. Extrae **la carpeta completa** (mantén mf.exe junto a libgcc_s_seh-1.dll, libstdc++-6.dll y libwinpthread-1.dll).
-3. **No incluye ninguna ROM, BIOS ni emulador.** Aporta tu propia copia legal de *Metroid Fusion* (Europa):
-   - SHA-1 esperado: cc46d54b70c1ee38c856ee6e58ec712136763389
-   - Colócala junto a mf.exe con el nombre mf_eu.gba, o abre mf.exe y selecciónala desde el selector de archivos.
-
-### Guardado y configuración
-Todo se guarda en %APPDATA%\mf-android\mf\:
-- **Estaciones de guardado (SRAM):** mf_eu.sav
-- **Estados rápidos (ESC/F1, F5/F8):** state_eu_1.mzs .. state_eu_4.mzs
-- **Configuración:** settings.ini
-
-### Cambios específicos de este fork y compilación
-- Resumen detallado de parches Windows x64 / GCC 16 y corrección del crash al guardar en estaciones de guardado: [CAMBIOS-WINDOWS.txt](CAMBIOS-WINDOWS.txt)
-- Instrucciones y script para compilar desde MSYS2 UCRT64: [README-Windows-EU.txt](README-Windows-EU.txt) y [Build-EU-Windows.sh](Build-EU-Windows.sh)
-
----
 <p align="center">
   <img src="docs/images/logo.jpg" alt="Metroid Fusion Recomp logo" width="80%">
 </p>
 
-<h1 align="center">metroid-fs-recomp</h1>
+<h1 align="center">Metroid Fusion Recomp — Windows x64 (Europa)</h1>
 
 <p align="center">
-  <b>Metroid Fusion, running natively on Android and PC.</b><br>
-  No emulator: the game's own C code, compiled for your device, with save states, touch controls and video options.
+  <b>Metroid Fusion ejecutándose de forma nativa en PC (Windows 10/11 x64).</b><br>
+  Sin emulador ni BIOS: el propio código C del juego compilado para Windows x64 con SDL3 y Dear ImGui.
 </p>
 
 <p align="center">
-  <a href="https://github.com/kalasyan/metroid-fs-recomp/actions/workflows/build.yml"><img src="https://github.com/kalasyan/metroid-fs-recomp/actions/workflows/build.yml/badge.svg" alt="Build"></a>
-  <img src="https://img.shields.io/badge/platform-Android%20%7C%20Linux%20%7C%20Windows%20%7C%20macOS-blue" alt="Platforms">
-  <img src="https://img.shields.io/badge/region-EU%20%7C%20US-green" alt="Regions">
-  <img src="https://img.shields.io/badge/built%20with-C%20%2B%20SDL3-orange" alt="C + SDL3">
-  <img src="https://img.shields.io/badge/license-MIT%20%2F%20GPL--3.0-lightgrey" alt="License">
+  <a href="https://github.com/Akiyama93-INF/metroid-fs-recomp-win-eu/releases/latest"><img src="https://img.shields.io/badge/descargar-Windows%20x64%20(EU)-brightgreen" alt="Descargar Windows x64 EU"></a>
+  <img src="https://img.shields.io/badge/plataforma-Windows%2010%2F11%20x64-blue" alt="Windows 10/11 x64">
+  <img src="https://img.shields.io/badge/regi%C3%B3n-Europa%20(EU)-green" alt="Región Europa">
+  <img src="https://img.shields.io/badge/hecho%20con-C%20%2B%20SDL3%20%2B%20ImGui-orange" alt="C + SDL3 + ImGui">
+  <img src="https://img.shields.io/badge/licencia-MIT%20%2F%20GPL--3.0-lightgrey" alt="Licencia">
 </p>
 
 ---
 
-## ✨ What is this?
+## ¿Qué es esto?
 
-**metroid-fs-recomp** turns *Metroid Fusion* (GBA) into a native app for
-Android and PC. It is built from the
-[metroidret/mf](https://github.com/metroidret/mf) decompilation: the game code
-is compiled as C for the device, with an SDL3 platform layer shared with its
-sister project, [metroid-zm-recomp](https://github.com/kalasyan/metroid-zm-recomp).
+Este repositorio es un **fork enfocado directamente en PC (Windows 10/11 x64) y la región europea** de [kalasyan/metroid-fs-recomp](https://github.com/kalasyan/metroid-fs-recomp), basado en la decompilación [metroidret/mf](https://github.com/metroidret/mf).
 
-The graphics, sound and text are read from **your own ROM** at startup, so the
-repository and the APKs contain no game data.
+No es un emulador ni un port de Android: compila el juego de forma nativa como ejecutable `mf.exe` (`PE32+ x86_64`) usando **SDL3** (enlazado estáticamente) y **Dear ImGui** para el menú de opciones. La versión europea conserva sus **5 idiomas originales**.
 
-> 🤖 **AI notice:** this project was developed with the help of AI tools
-> (Anthropic's Claude), which wrote most of the code and documentation under
-> my direction and review.
+> **Aviso legal:** este repositorio y sus Releases **NO incluyen ninguna ROM, BIOS ni archivos protegidos del juego**. Los gráficos, el sonido y los textos se leen de tu propia ROM legal europea al iniciar el programa.
 
-## 📸 Screenshots
+---
+
+## Instalación rápida en Windows (sin compilar)
+
+1. Descarga **`Metroid-Fusion-EU-Windows-x64.zip`** desde la sección **[Releases](https://github.com/Akiyama93-INF/metroid-fs-recomp-win-eu/releases/latest)**.
+2. Extrae **la carpeta completa** en cualquier ubicación de tu PC. Mantén `mf.exe` junto a sus tres DLL (`libgcc_s_seh-1.dll`, `libstdc++-6.dll` y `libwinpthread-1.dll`). **No necesitas instalar MSYS2.**
+3. Aporta tu propia copia legal de **Metroid Fusion (Europa)**:
+   - Colócala junto a `mf.exe` con el nombre `mf_eu.gba`, **o**
+   - Abre `mf.exe` directamente y selecciónala desde el selector de archivos (pulsa `Enter`, `Espacio` o haz clic).
+
+### ROM requerida (solo región Europa)
+
+| Región | Juego | SHA-1 esperado |
+| --- | --- | --- |
+| **EU** | *Metroid Fusion* (Europe) | `cc46d54b70c1ee38c856ee6e58ec712136763389` |
+
+*No se modificó la verificación SHA-1: solo se acepta la versión europea.*
+
+---
+
+## Características en PC
+
+- **Ejecutable nativo para Windows 10/11 x64** (`mf.exe`) con SDL3 enlazado estáticamente.
+- **Guardado real en estaciones de guardado (SRAM)** + **4 ranuras de estados rápidos** (`F5` / `F8` y menú `ESC`) con miniatura y fecha.
+- **Pantalla panorámica (Widescreen):** `16:10`, `16:9`, `2:1` o ajuste automático. Los menús, el mapa y las escenas mantienen la proporción `3:2` centrada.
+- **Opciones de vídeo:** pantalla completa, escalado entero, filtro suave, rejilla LCD, líneas CRT y VSync.
+- **Suavizado de movimiento:** sincronización con pantallas de `60/120 Hz` o mezcla de fotogramas para `90/144 Hz`.
+- **Segunda pantalla opcional:** mapa del sector o estado de Samus en una ventana adicional.
+- **Cámara rápida** (`x2` a `x10`, manteniéndola pulsada o alternándola).
+- **Teclado y mando** totalmente remapeables, con vibración en mandos compatibles.
+- **Motor de sonido original** compilado en C.
+- **Sin BIOS ni emulador.**
+
+---
+
+## Capturas
 
 <p align="center">
-  <img src="docs/images/gameplay-1.png" width="49%" alt="Gameplay">
-  <img src="docs/images/gameplay-2.png" width="49%" alt="Gameplay">
-  <img src="docs/images/gameplay-3.png" width="49%" alt="Gameplay">
-  <img src="docs/images/gameplay-4.png" width="49%" alt="Gameplay">
+  <img src="docs/images/gameplay-1.png" width="49%" alt="Metroid Fusion en PC - captura 1">
+  <img src="docs/images/gameplay-2.png" width="49%" alt="Metroid Fusion en PC - captura 2">
+  <img src="docs/images/gameplay-3.png" width="49%" alt="Metroid Fusion en PC - captura 3">
+  <img src="docs/images/gameplay-4.png" width="49%" alt="Metroid Fusion en PC - captura 4">
 </p>
 
-## 🎮 Features
+---
 
-- 📱 **Native Android app**, with a touch gamepad you can rearrange and resize.
-- 💾 **Quick saves:** slots with thumbnail and date (`F5` / `F8`), on top of the normal in-game save.
-- 🖥️ **Widescreen:** 16:10, 16:9, 2:1 or match your display. Menus, map and cutscenes stay at 3:2 in the center.
-- 🎨 **Video options:** fullscreen, integer scaling, smooth filter, LCD grid or CRT scanlines, VSync.
-- 🌊 **Smoothness options:** match the game speed to 60/120 Hz displays, or frame blending for 90/144 Hz.
-- 🗺️ **Second screen:** the sector map or Samus's status on the bottom screen of dual-screen devices (AYN Thor) or in a second window on PC.
-- ⏩ **Fast-forward** (x2 to x10, hold or toggle).
-- 🎮 **Keyboard and gamepad** with remappable buttons and rumble.
-- 🌍 **Europe and USA** builds. The European version keeps its five languages.
-- 🔊 **The original sound engine**, translated to C.
-- 🚫 **No BIOS and no emulator needed.**
+## Controles por defecto (teclado)
 
-## 📊 Status
+El **menú de opciones** pausa el juego y se abre con **`Esc`** (o **`F1`**). Desde ahí puedes remapear cualquier tecla o botón del mando, gestionar los estados rápidos y ajustar las opciones de vídeo.
 
-- Everything the decompilation still had in assembly has been translated to C
-  (`port/decomp/`), and every function has been compared against the original.
-- Tested on PC with both ROMs: all 381 rooms of the station and the six
-  sectors, the cutscenes and the conversations with the computer, the menus,
-  saving and loading, game over, the ending and the credits.
-- 🚧 It still needs thorough testing on Android and a full playthrough by
-  hand. Details in [docs/ROADMAP.md](docs/ROADMAP.md).
-
-## 💽 You need your own ROM
-
-Each build only accepts its own region's ROM:
-
-| Region | File | SHA-1 |
-|---|---|---|
-| EU | Metroid Fusion (Europe) | `cc46d54b70c1ee38c856ee6e58ec712136763389` |
-| US | Metroid Fusion (USA) | `ca33f4348c2c05dd330d37b97e2c5a69531dfe87` |
-
-## 🚀 Installation (Android)
-
-Download `Metroid_Fusion-eu.apk` or `Metroid_Fusion-us.apk` from the
-**[latest release](https://github.com/kalasyan/metroid-fs-recomp/releases/latest)**,
-install the one for your region and pick your ROM when you open it. ▶️
-
-Builds of every change to `main` are also in
-**[Actions → build](https://github.com/kalasyan/metroid-fs-recomp/actions/workflows/build.yml)**
-(the `mf-android-apk` artifact of the latest run).
-
-## 🕹️ Controls
-
-> 💡 The **options menu** pauses the game and opens with **Esc**. From there
-> you can remap every button, manage quick saves, change the video filter,
-> set the fast-forward speed and edit the touch controls.
-
-| GBA | Keyboard |
+| Botón GBA / Acción | Tecla por defecto |
 | --- | --- |
-| A / B | X / Z |
-| L / R | A / S |
-| Start / Select | Enter / Backspace |
-| D-pad | arrow keys |
-| Fast-forward | Tab |
-| Quick save / load | F5 / F8 |
+| A | `X` |
+| B | `Z` |
+| L | `A` |
+| R | `S` |
+| Start | `Enter` |
+| Select | `Backspace` |
+| Cruceta | Flechas de dirección |
+| Cámara rápida | `Tab` |
+| Menú de opciones | `Esc` / `F1` |
+| Guardado rápido (ranura actual) | `F5` |
+| Carga rápida (ranura actual) | `F8` |
 
-## 🔨 Building from source
+---
 
-### Android
+## Dónde se guardan las partidas y la configuración
 
-You need JDK 17 and the Android SDK with NDK 27.2.12479018:
+Todos tus archivos de usuario se almacenan en:
 
-```sh
-cd android
-./gradlew assembleEuRelease   # or assembleUsRelease
+```text
+%APPDATA%\mf-android\mf\
 ```
 
-### PC (Linux, Windows, macOS)
+*(Pulsa `Win + R` y escribe `%APPDATA%\mf-android\mf` para abrir la carpeta directamente.)*
 
-You need CMake, Ninja, a C compiler (clang or gcc) and Python 3. SDL3 is
-downloaded automatically if it is not installed.
+- **`mf_eu.sav`** — Partida normal del juego (estaciones de guardado / SRAM, con las ranuras A, B y C).
+- **`state_eu_1.mzs` .. `state_eu_4.mzs`** — Estados rápidos guardados con `F5` o desde el menú `Esc`.
+- **`settings.ini`** — Configuración de controles, vídeo, audio y segunda pantalla.
+- **`rom_eu.gba`** — Copia en caché de la ROM europea seleccionada.
 
-```sh
-cmake -B build -G Ninja -DMF_REGION=eu    # or us
-ninja -C build
-./build/mf [path/to/rom.gba]
-```
+---
 
-Without a path, the program looks for `mf_eu.gba` / `mf_us.gba` next to the
-executable or opens a file picker. `-DMF_HOST=headless` builds `mf_headless`,
-a windowless version for testing that dumps screenshots.
+## Cambios específicos de Windows x64 en este fork
 
-### Testing
+Además de la compilación nativa PE/COFF para Windows x64 con MSYS2 UCRT64 y GCC 16, este fork incluye:
 
-[docs/PORT.md](docs/PORT.md) explains the `MF_WARP` mode. It jumps to any
-room, cutscene or menu with all equipment, and that is how the whole game has
-been tested without playing it.
+- Soporte Windows PE para el módulo y la sección `mf_state` en los estados rápidos (`port/src/savestate.c`).
+- Directivas PE/COFF en los símbolos de RAM y el pegamento del enlazador (`port/game/linker_glue.c`, `tools/port/gen_ram_symbols.py`, `port/game/ram_symbols.c`).
+- Normalización de rutas en Windows para el generador de assets (`tools/port/gen_assets.py`).
+- **Corrección del crash `0xC0000005` al guardar en estaciones de guardado** (`SPOSE_SAVING` en `src/samus.c`).
+- **Corrección de la persistencia SRAM en disco** (`Port_SramWritten()` en `src/sram/sram.c` para que `mf_eu.sav` se guarde realmente).
 
-### GBA ROM (decompilation)
+Consulta el detalle técnico completo en **[CAMBIOS-WINDOWS.txt](CAMBIOS-WINDOWS.txt)**.
 
-The decompilation tree still builds the original US ROM, byte-for-byte
-identical, with [agbcc](https://github.com/pret/agbcc) and
-`binutils-arm-none-eabi`:
+---
 
-```sh
-cp your_us_rom.gba mf_us_baserom.gba
-python3 tools/extractor.py
-make -j
-sha1sum mf_us.gba   # ca33f4348c2c05dd330d37b97e2c5a69531dfe87
-```
+## Compilar desde el código fuente (Windows x64)
 
-The port's changes are under `#ifdef PLATFORM_PC`, so they do not affect that
-build. Full agbcc installation instructions are in the
-[metroidret/mf README](https://github.com/metroidret/mf#readme).
+Si prefieres compilar `mf.exe` tú mismo en lugar de bajar el Release:
 
-## 🙏 Credits and licenses
+1. Instala **[MSYS2](https://www.msys2.org/)** y abre la terminal **MSYS2 UCRT64**.
+2. Instala las dependencias:
+   ```bash
+   pacman -Syu
+   pacman -S --needed git mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-python
+   ```
+3. Desde la raíz del repositorio, ejecuta:
+   ```bash
+   bash Build-EU-Windows.sh
+   ```
+4. El ejecutable y las DLL necesarias quedarán en `build-eu-windows/mf.exe`.
 
-- Decompilation: [metroidret/mf](https://github.com/metroidret/mf)
-  ([Discord](https://discord.gg/2MGB9Xbr9y)), MIT ([LICENSE](LICENSE)).
-- Port layer: GPL-3.0 ([port/LICENSE](port/LICENSE)).
-- Software PPU: [Project Picori](https://github.com/999sian/tmc).
-- Sister project: [metroid-zm-recomp](https://github.com/kalasyan/metroid-zm-recomp) (Metroid: Zero Mission).
+Más detalles en **[README-Windows-EU.txt](README-Windows-EU.txt)**.
 
-Metroid Fusion is a trademark of Nintendo. This project is not affiliated with
-Nintendo and does not distribute any game data.
+---
+
+## Estado y pruebas
+
+- Compilado y probado en **Windows 10 x64** (`MF_REGION=eu`, `MF_HOST=sdl`, Release) sin MSYS2 en `PATH`.
+- Verificados: selector de ROM europea, verificación SHA-1, guardado real en estación de guardado (`mf_eu.sav` con checksums válidos), recarga tras cerrar/reabrir, continuación desde la estación de guardado y estados rápidos `F5`/`F8` (en la misma sesión y tras reiniciar el proceso).
+- Todavía no se ha completado una partida entera de principio a fin a mano en Windows.
+
+---
+
+## Créditos y licencia
+
+- Fork basado en **[kalasyan/metroid-fs-recomp](https://github.com/kalasyan/metroid-fs-recomp)** (capa del port bajo licencia **GPL-3.0**, ver [`port/LICENSE`](port/LICENSE)).
+- Construido sobre la decompilación **[metroidret/mf](https://github.com/metroidret/mf)** (licencia **MIT**, ver [`LICENSE`](LICENSE)).
+- Los archivos de `port/ppu/` mantienen la licencia de su proyecto original (ver [`port/ppu/README.md`](port/ppu/README.md)).
+- *Metroid Fusion* es propiedad de Nintendo. Debes poseer tu propia copia legal del juego.
