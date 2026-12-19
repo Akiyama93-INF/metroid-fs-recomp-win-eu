@@ -23,15 +23,22 @@
 #include "port.h"
 #include "port_assets.h"
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#else
 #include <link.h>
+#endif
 #include <stdint.h>
 
 #define STATE_MAGIC "MFSTATE\0\0"
 #define STATE_VERSION 1
 
+#ifndef _WIN32
 // Bounds of the section, made by the linker.
 extern unsigned char __start_mf_state[];
 extern unsigned char __stop_mf_state[];
+#endif
 
 typedef struct Region {
     unsigned char* data;
@@ -57,16 +64,22 @@ typedef struct StateHeader {
     uint64_t frameCount;
 } StateHeader;
 
+static void StateSection(unsigned char** start, size_t* size);
+
 static size_t Regions(Region* out)
 {
+    unsigned char* secStart = NULL;
+    size_t secSize = 0;
     size_t n = 0;
+
+    StateSection(&secStart, &secSize);
     out[n++] = (Region){ gPortEwram, sizeof(gPortEwram) };
     out[n++] = (Region){ gPortIwram, sizeof(gPortIwram) };
     out[n++] = (Region){ gPortIo, sizeof(gPortIo) };
     out[n++] = (Region){ gPortPalram, sizeof(gPortPalram) };
     out[n++] = (Region){ gPortVram, sizeof(gPortVram) };
     out[n++] = (Region){ gPortOam, sizeof(gPortOam) };
-    out[n++] = (Region){ __start_mf_state, (size_t)(__stop_mf_state - __start_mf_state) };
+    out[n++] = (Region){ secStart, secSize };
     return n;
 }
 
@@ -77,6 +90,46 @@ typedef struct ModuleRange {
     uintptr_t lo, hi;
 } ModuleRange;
 
+#ifdef _WIN32
+static ModuleRange Module(void)
+{
+    static ModuleRange sModule;
+    if (sModule.hi == 0) {
+        HMODULE hMod = NULL;
+        if (!GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+                                    GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                                (LPCSTR)gPortEwram, &hMod) ||
+            !hMod) {
+            Port_Fatal("savestate: can't find the game's own module");
+        }
+        const uint8_t* base = (const uint8_t*)hMod;
+        const IMAGE_DOS_HEADER* dos = (const IMAGE_DOS_HEADER*)base;
+        const IMAGE_NT_HEADERS* nt = (const IMAGE_NT_HEADERS*)(base + dos->e_lfanew);
+        sModule.probe = (uintptr_t)gPortEwram;
+        sModule.lo = (uintptr_t)base;
+        sModule.hi = (uintptr_t)base + nt->OptionalHeader.SizeOfImage;
+    }
+    return sModule;
+}
+
+static void StateSection(unsigned char** start, size_t* size)
+{
+    const ModuleRange m = Module();
+    const uint8_t* base = (const uint8_t*)m.lo;
+    const IMAGE_DOS_HEADER* dos = (const IMAGE_DOS_HEADER*)base;
+    const IMAGE_NT_HEADERS* nt = (const IMAGE_NT_HEADERS*)(base + dos->e_lfanew);
+    const IMAGE_SECTION_HEADER* sec = IMAGE_FIRST_SECTION(nt);
+
+    for (WORD i = 0; i < nt->FileHeader.NumberOfSections; i++, sec++) {
+        if (memcmp(sec->Name, "mf_state", 8) == 0) {
+            *start = (unsigned char*)(m.lo + sec->VirtualAddress);
+            *size = sec->Misc.VirtualSize;
+            return;
+        }
+    }
+    Port_Fatal("savestate: can't find PE section mf_state");
+}
+#else
 static int FindModule(struct dl_phdr_info* info, size_t size, void* data)
 {
     ModuleRange* m = data;
@@ -113,21 +166,31 @@ static ModuleRange Module(void)
     return sModule;
 }
 
+static void StateSection(unsigned char** start, size_t* size)
+{
+    *start = __start_mf_state;
+    *size = (size_t)(__stop_mf_state - __start_mf_state);
+}
+#endif
+
 static void FillHeader(StateHeader* h)
 {
     const ModuleRange m = Module();
+    unsigned char* secStart = NULL;
+    size_t secSize = 0;
     size_t romSize = 0;
     const uint8_t* rom = Port_RomData(&romSize);
 
+    StateSection(&secStart, &secSize);
     memset(h, 0, sizeof(*h));
     memcpy(h->magic, STATE_MAGIC, sizeof(h->magic));
     h->version = STATE_VERSION;
     h->headerSize = sizeof(*h);
     strncpy(h->region, Port_RomRegionName(), sizeof(h->region));
-    h->sectionSize = (uint32_t)(__stop_mf_state - __start_mf_state);
+    h->sectionSize = (uint32_t)secSize;
     h->moduleSize = m.hi - m.lo;
     h->ewramOffset = (uintptr_t)gPortEwram - m.lo;
-    h->sectionOffset = (uintptr_t)__start_mf_state - m.lo;
+    h->sectionOffset = (uintptr_t)secStart - m.lo;
     h->codeOffset = (uintptr_t)&Port_StateSave - m.lo;
     h->moduleBase = m.lo;
     h->romBase = (uintptr_t)rom;

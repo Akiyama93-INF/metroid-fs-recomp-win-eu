@@ -29,6 +29,15 @@ void (*const sIntrTable[13])(void) = {
 // asm/intr_main.s: LoadInterruptCode() copies 512 bytes of it to IWRAM. The
 // port dispatches interrupts itself (sIntrTable), so the copy is never run:
 // natively it is 512 zero bytes the copy can read.
+#ifdef _WIN32
+__asm__(
+    "\t.section .rdata,\"dr\"\n"
+    "\t.balign 4\n"
+    "\t.globl InterruptCode\n"
+    "InterruptCode:\n"
+    "\t.zero 512\n"
+    "\t.text\n");
+#else
 __asm__(
     "\t.section .rodata.mf_interrupt_code,\"a\"\n"
     "\t.balign 4\n"
@@ -36,3 +45,4 @@ __asm__(
     "InterruptCode:\n"
     "\t.zero 512\n"
     "\t.previous\n");
+#endif

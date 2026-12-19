@@ -40,7 +40,11 @@ asm(".set gFileSelectFileInfo, 0x03000b94");
 
 // Not in a decomp header
 extern const struct Door* sAreaDoorPointers[];
+#ifdef PLATFORM_PC
+void* memset(void* dst, int value, port_uptr size);
+#else
 void* memset(void* dst, int value, unsigned long size);
+#endif
 
 #define SRAM_FILES_SAVE_FILE_WORDS (sizeof(struct SramFilesSaveFile) / sizeof(u32))
 #define SRAM_FILES_HEADER_WORDS (sizeof(struct SramFilesHeader) / sizeof(u32))

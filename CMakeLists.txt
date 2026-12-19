@@ -104,6 +104,9 @@ if(CMAKE_C_COMPILER_ID MATCHES "Clang")
     # Implicit function declarations stay errors: see include/port/prototypes.h.
     list(APPEND MF_GAME_FLAGS -Wno-error=return-type -Werror=implicit-function-declaration
         -Werror=int-conversion -Werror=incompatible-pointer-types)
+elseif(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+    # GCC 14+ promotes these legacy agbcc patterns to errors by default.
+    list(APPEND MF_GAME_FLAGS -Wno-error=incompatible-pointer-types -Wno-error=return-mismatch)
 endif()
 target_compile_options(mf_data PRIVATE ${MF_GAME_FLAGS})
 target_compile_options(mf_game PRIVATE

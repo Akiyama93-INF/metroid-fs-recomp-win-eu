@@ -1766,6 +1766,8 @@ void Port_HostWriteSave(const uint8_t* data, size_t size)
 {
     if (!SDL_SaveFile(sSavePath, data, size))
         Port_Log("can't write %s: %s", sSavePath, SDL_GetError());
+    else
+        Port_Log("save written: %s (%u bytes)", sSavePath, (unsigned)size);
 }
 
 int main(int argc, char** argv)

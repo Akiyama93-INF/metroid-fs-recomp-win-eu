@@ -66,7 +66,7 @@ def load_db(root, region):
         count = e["count"]
         if isinstance(count, dict):
             count = count[region]
-        rel = str(Path(e.get("dir", "data"), e["path"]))
+        rel = Path(e.get("dir", "data"), e["path"]).as_posix()
         entries[rel] = (int(addr, 16), int(count, 16) * e["size"])
     return entries
 
@@ -182,7 +182,7 @@ def main():
 
     entries = load_db(root, args.region)
     data_files = sorted(f for f in (root / "src").rglob("*.c")
-                        if "/data/" in str(f) or "INCBIN_" in f.read_text(errors="replace"))
+                        if "/data/" in f.as_posix() or "INCBIN_" in f.read_text(errors="replace"))
     results = []
     with concurrent.futures.ProcessPoolExecutor(max_workers=args.jobs) as ex:
         futs = [ex.submit(gen_file, args, root, out, entries, f) for f in data_files]
@@ -192,7 +192,7 @@ def main():
     total = sum(n for _, n in results)
     sys.stderr.write(f"gen_assets: {len(results)} data files, {total} ROM assets (region {args.region})\n")
     for w, _ in results:
-        print(w)
+        print(w.as_posix())
 
 
 if __name__ == "__main__":

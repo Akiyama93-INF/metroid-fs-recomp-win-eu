@@ -7088,7 +7088,18 @@ void SamusUpdateGraphics(u8 direction)
         case SPOSE_GRABBED_BY_YAKUZA:
             acd = ACD_DOWN;
         default:
+#ifdef PLATFORM_PC
+            {
+                u8 frame = gSamusData.currentAnimationFrame;
+                // On the GBA, SPOSE_SAVING (72 frames) reads past the 4-entry
+                // sArmCannonAnim_OnSavePad_* tables into neighbouring empty ROM entries.
+                if (pose == SPOSE_SAVING && frame >= 4)
+                    frame = 3;
+                pArmCannonAnim = &pArmCannonAnim[frame];
+            }
+#else
             pArmCannonAnim = &pArmCannonAnim[gSamusData.currentAnimationFrame];
+#endif
             pOam = pArmCannonAnim->pOam;
             gSamusGraphicsInfo.pArmCannonOamFrame = pOam;
             gSamusGraphicsInfo.unk_26 = pOam[0];
@@ -7473,7 +7484,20 @@ void SamusUpdateArmCannonOffset(u8 direction)
             break;
     }
 
+#ifdef PLATFORM_PC
+    {
+        u8 frame = gSamusData.currentAnimationFrame;
+        // Prevent out-of-bounds reads past shorter arm-cannon tables for poses
+        // without a visible arm cannon (SPOSE_SAVING: 4 vs 72; SPOSE_DYING: 9 vs 10).
+        if (pose == SPOSE_SAVING && frame >= 4)
+            frame = 3;
+        else if (pose == SPOSE_DYING && frame >= 9)
+            frame = 8;
+        pAnim = &pAnim[frame];
+    }
+#else
     pAnim = &pAnim[gSamusData.currentAnimationFrame];
+#endif
     pOffset = pAnim->pOffset;
 
     acd = pOffset[ACO_Y];

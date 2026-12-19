@@ -23,3 +23,11 @@ tools/agbcc
 
 err.log
 __pycache__/
+
+# Windows x64 EU build & packaging outputs
+build-eu-windows/
+backup-prev-build/
+Metroid-Fusion-EU-Windows-x64/
+*.zip
+*.mzs
+*.agb

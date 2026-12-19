@@ -64,16 +64,28 @@ def main():
         "// The GBA's EWRAM and IWRAM as two host buffers, with every variable that",
         "// linker.ld places by address defined at the same offset inside them.",
         "",
+        "#ifdef _WIN32",
+        '#define RAM_BSS_SECTION "\\t.bss\\n"',
+        '#define RAM_PTRS_SECTION "\\t.data\\n"',
+        '#define RAM_END_SECTION "\\t.text\\n"',
+        "#define RAM_ELF_ONLY(x)",
+        "#else",
+        '#define RAM_BSS_SECTION "\\t.section .bss.mf_gba_ram,\\"aw\\",%nobits\\n"',
+        '#define RAM_PTRS_SECTION "\\t.pushsection .data.rel.ro.mf_gba_ram_ptrs,\\"aw\\"\\n"',
+        '#define RAM_END_SECTION "\\t.popsection\\n\\t.previous\\n"',
+        "#define RAM_ELF_ONLY(x) x",
+        "#endif",
+        "",
         "__asm__(",
-        '    "\\t.section .bss.mf_gba_ram,\\"aw\\",%nobits\\n"',
+        "    RAM_BSS_SECTION",
     ]
     for region in ("ewram", "iwram"):
         buf = BUFFERS[region]
         out += [
             '    "\\t.balign 16\\n"',
             f'    "\\t.globl {buf}\\n"',
-            f'    "\\t.type {buf}, %object\\n"',
-            f'    "\\t.size {buf}, 0x{SIZES[region]:x}\\n"',
+            f'    RAM_ELF_ONLY("\\t.type {buf}, %object\\n")',
+            f'    RAM_ELF_ONLY("\\t.size {buf}, 0x{SIZES[region]:x}\\n")',
             f'    "{buf}:\\n"',
             f'    "\\t.zero 0x{SIZES[region]:x}\\n"',
         ]
@@ -82,13 +94,13 @@ def main():
                 continue
             out += [
                 f'    "\\t.globl {name}\\n"',
-                f'    "\\t.type {name}, %object\\n"',
+                f'    RAM_ELF_ONLY("\\t.type {name}, %object\\n")',
                 f'    "\\t.set {name}, {buf} + 0x{off:x}\\n"',
             ]
     # Pointers to the variables that can't be accessed by name: see
     # include/port/ram_unaligned.h.
     out += [
-        '    "\\t.pushsection .data.rel.ro.mf_gba_ram_ptrs,\\"aw\\"\\n"',
+        "    RAM_PTRS_SECTION",
         '    "\\t.balign 8\\n"',
     ]
     for name in UNALIGNED:
@@ -97,8 +109,7 @@ def main():
             f'    "{name}_PortPtr:\\n"',
             f'    "\\t.quad {name}\\n"',
         ]
-    out += ['    "\\t.popsection\\n"']
-    out += ['    "\\t.previous\\n"', ");", ""]
+    out += ["    RAM_END_SECTION", ");", ""]
     sys.stdout.write("\n".join(out))
 
 

@@ -1,0 +1,90 @@
+CAMBIOS REALIZADOS PARA COMPATIBILIDAD CON WINDOWS 10 x64
+=========================================================
+Proyecto: Metroid Fusion Recomp (kalasyan/metroid-fs-recomp)
+Destino:  Windows 10 x64 (PE32+ x86_64)
+Región:   MF_REGION=eu (SHA-1 intacto: cc46d54b70c1ee38c856ee6e58ec712136763389)
+Frontend: MF_HOST=sdl (SDL3 estático + Dear ImGui)
+Config:   Release con MSYS2 UCRT64 (GCC 16.2.0, CMake 4.5.2, Ninja 1.13.2)
+
+ARCHIVOS PRESERVADOS
+--------------------
+- mf_eu.sha1 permanece intacto: cc46d54b70c1ee38c856ee6e58ec712136763389  mf_eu.gba
+- No se añadió ni se incluyó ninguna ROM ni datos protegidos del juego.
+- La lógica de juego y el guardado SRAM original permanecen intactos.
+
+PARTE A — PORTABILIDAD WINDOWS x64 / GCC 16 (7 archivos)
+--------------------------------------------------------
+1. tools/port/gen_assets.py
+   - Se usó .as_posix() en load_db(), el filtro "/data/" de main() y
+     print(w.as_posix()) para evitar barras invertidas en Windows.
+
+2. port/src/savestate.c
+   - Implementación #ifdef _WIN32 usando GetModuleHandleExA + IMAGE_DOS_HEADER /
+     IMAGE_NT_HEADERS para obtener el rango del módulo cargado y localizar la
+     sección PE "mf_state" (VirtualAddress / VirtualSize), conservando la ruta
+     ELF original en #else.
+
+3. port/game/linker_glue.c
+   - Bajo #ifdef _WIN32 se usan directivas PE/COFF (.section .rdata,"dr" y
+     .text) en lugar de directivas ELF.
+
+4. tools/port/gen_ram_symbols.py
+   - Macros condicionales #ifdef _WIN32 (RAM_BSS_SECTION, RAM_PTRS_SECTION,
+     RAM_END_SECTION, RAM_ELF_ONLY) para emitir .bss / .data / .text y omitir
+     .type/.size en PE/COFF.
+
+5. port/game/ram_symbols.c
+   - Regenerado a partir de linker.ld con tools/port/gen_ram_symbols.py (LF).
+
+6. CMakeLists.txt
+   - Añadido elseif(CMAKE_C_COMPILER_ID STREQUAL "GNU") en MF_GAME_FLAGS con
+     -Wno-error=incompatible-pointer-types -Wno-error=return-mismatch para
+     tolerar el código heredado de agbcc bajo GCC 16.
+
+7. Build-EU-Windows.sh
+   - Conversión de rutas con cygpath -m para CMake nativo UCRT64 y copia
+     automática de DLLs importadas presentes en UCRT64 mediante objdump -p.
+
+PARTE B — CORRECCIÓN DE CRASH EN ESTACIÓN DE GUARDADO Y PERSISTENCIA SRAM
+-------------------------------------------------------------------------
+Causa raíz 1 (Crash 0xC0000005 en mf.exe+0x5e319 / SamusUpdateGraphics+0x259):
+  Al confirmar "Yes" en una estación de guardado, el juego ejecuta
+  Sram_QuickSave(0..3) y cambia la pose de Samus a SPOSE_SAVING.
+  La animación sSamusAnim_Saving tiene 72 frames activos (0..71), pero
+  sArmCannonAnimPointers_Default[SPOSE_SAVING] apunta a las tablas
+  sArmCannonAnim_OnSavePad_Right[4] / sArmCannonAnim_OnSavePad_Left[4]
+  (solo 4 entradas). En GBA leer más allá caía en tablas vecinas de la ROM;
+  en Windows x64 con GCC 16 (-O3) las tablas quedan alineadas a 32 bytes con
+  relleno de ceros (0x1405763d0), provocando pOam = NULL y violación de acceso
+  al leer pOam[0]. Se detectó además un desbordamiento similar de 1 elemento
+  en SPOSE_DYING (10 frames vs 9 entradas).
+
+Causa raíz 2 (El guardado SRAM normal nunca se volcaba a mf_eu.sav):
+  port/src/main.c define Port_SramWritten() y port/src/frame.c llama a
+  Port_FlushSave() en cada fotograma, pero ningún archivo llamaba a
+  Port_SramWritten(), dejando sSramDirty siempre en false.
+
+Archivos modificados en esta corrección (4 archivos):
+8. src/samus.c
+   - Bajo #ifdef PLATFORM_PC, limita el índice en SamusUpdateGraphics() para
+     SPOSE_SAVING (>= 4 -> 3) y en SamusUpdateArmCannonPositionOffset() para
+     SPOSE_SAVING (>= 4 -> 3) y SPOSE_DYING (>= 9 -> 8).
+
+9. src/sram/sram.c
+   - En SramWriteUnchecked() y SramWrite() bajo #ifdef PLATFORM_PC, llama a
+     Port_SramWritten() cuando se escriben datos dentro de gPortSram, para que
+     Port_FlushSave() persista mf_eu.sav en disco.
+
+10. port/decomp/sram_files.c
+    - Bajo #ifdef PLATFORM_PC, ajusta el prototipo de memset a port_uptr
+      (64 bits en Windows x64 LLP64) en lugar de unsigned long (32 bits).
+
+11. port/src/host_sdl.c
+    - Añade un mensaje de diagnóstico en stderr ("save written: <ruta>
+      (<bytes> bytes)") en Port_HostWriteSave() cuando SDL_SaveFile termina
+      correctamente.
+
+RESPALDO DE LA COMPILACIÓN ANTERIOR
+-----------------------------------
+- ZIP anterior: C:\Users\Miranda\Downloads\Metroid-Fusion-EU-Windows-x64-backup-prev.zip
+- Carpeta anterior: backup-prev-build/

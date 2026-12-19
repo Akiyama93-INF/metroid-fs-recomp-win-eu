@@ -25,6 +25,8 @@ void SramWriteUnchecked(u8* src, u8* dest, u32 size)
 #ifdef PLATFORM_PC
     // The GBA copies the function to the stack to run it; natively just call it.
     SramWriteUncheckedInternal(src, dest, size);
+    if (size != 0 && dest >= gPortSram && dest < gPortSram + sizeof(gPortSram))
+        Port_SramWritten();
     return;
 #endif
     func_ptr = (u16*)SramWriteUncheckedInternal;
@@ -40,11 +42,20 @@ void SramWriteUnchecked(u8* src, u8* dest, u32 size)
 
 void SramWrite(u8* src, u8* dest, u32 size)
 {
+#ifdef PLATFORM_PC
+    u8* origDest = dest;
+    u32 origSize = size;
+#endif
     u16 w = READ_16(REG_WAITCNT) & ~WAIT_SRAM_CYCLES_MASK | WAIT_SRAM_8CYCLES;
     WRITE_16(REG_WAITCNT, w);
 
     while (size-- != 0)
         *dest++ = *src++;
+
+#ifdef PLATFORM_PC
+    if (origSize != 0 && origDest >= gPortSram && origDest < gPortSram + sizeof(gPortSram))
+        Port_SramWritten();
+#endif
 }
 
 static u8* SramCheckInternal(u8* src, u8* dest, u32 size)

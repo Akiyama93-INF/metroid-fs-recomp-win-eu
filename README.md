@@ -1,3 +1,25 @@
+## Windows 10/11 x64 — Región Europa (MF_REGION=eu)
+
+Fork de [kalasyan/metroid-fs-recomp](https://github.com/kalasyan/metroid-fs-recomp) enfocado y compilado para **Windows 10/11 x64** con la **región europea** únicamente.
+
+### Instalación rápida (sin compilar)
+1. Descarga **Metroid-Fusion-EU-Windows-x64.zip** desde **[Releases](https://github.com/Akiyama93-INF/metroid-fs-recomp-win-eu/releases/latest)**.
+2. Extrae **la carpeta completa** (mantén mf.exe junto a libgcc_s_seh-1.dll, libstdc++-6.dll y libwinpthread-1.dll).
+3. **No incluye ninguna ROM, BIOS ni emulador.** Aporta tu propia copia legal de *Metroid Fusion* (Europa):
+   - SHA-1 esperado: cc46d54b70c1ee38c856ee6e58ec712136763389
+   - Colócala junto a mf.exe con el nombre mf_eu.gba, o abre mf.exe y selecciónala desde el selector de archivos.
+
+### Guardado y configuración
+Todo se guarda en %APPDATA%\mf-android\mf\:
+- **Estaciones de guardado (SRAM):** mf_eu.sav
+- **Estados rápidos (ESC/F1, F5/F8):** state_eu_1.mzs .. state_eu_4.mzs
+- **Configuración:** settings.ini
+
+### Cambios específicos de este fork y compilación
+- Resumen detallado de parches Windows x64 / GCC 16 y corrección del crash al guardar en estaciones de guardado: [CAMBIOS-WINDOWS.txt](CAMBIOS-WINDOWS.txt)
+- Instrucciones y script para compilar desde MSYS2 UCRT64: [README-Windows-EU.txt](README-Windows-EU.txt) y [Build-EU-Windows.sh](Build-EU-Windows.sh)
+
+---
 <p align="center">
   <img src="docs/images/logo.jpg" alt="Metroid Fusion Recomp logo" width="80%">
 </p>
